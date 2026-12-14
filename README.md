@@ -18,6 +18,8 @@ Run every command from the repository root, the folder holding this file.
 
 Windows, PowerShell:
 
+Use `py -3.12 -m venv .venv` in place of `python -m venv .venv` if `python` is not on your path.
+
 ```
 python -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -72,6 +74,7 @@ Expect 47 passed.
 ## Troubleshooting
 
 - **Port already in use.** Start the server on another port, for example `--port 8001`, and open that port in the browser.
+- **Python not found, or `py -3.12` fails.** Run `py -0` to list installed versions and use any from 3.12 up, for example `py -3.13 -m venv .venv`. If none is listed, install Python 3.12 or later from python.org or with `winget install Python.Python.3.12`, then open a new terminal. The Microsoft Store shortcut that appears when `python` is missing is not an installation.
 - **Module not found.** Activate the virtual environment and run the command from the repository root.
 - **Start from a clean state.** Stop the server and delete `data/service_recovery.sqlite`. The app recreates it on the next start. To rebuild the synthetic data, run `python -m apps.service_recovery.data`.
 
