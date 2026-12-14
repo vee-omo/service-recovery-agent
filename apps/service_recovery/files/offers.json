@@ -1,0 +1,20 @@
+[
+  {
+    "offer_id": "OFF-BILLCREDIT",
+    "name": "One-off bill credit",
+    "cost_aed": 120,
+    "rule": "Bill rose 25% or more on the last bill, or a bill dispute is open."
+  },
+  {
+    "offer_id": "OFF-PLANFIT",
+    "name": "Plan right-size, 20% off for 2 months",
+    "cost_aed": null,
+    "rule": "Usage exceeded the allowance in 2 of the last 3 months. Cost is 20% of the plan for 2 months."
+  },
+  {
+    "offer_id": "OFF-LOYALTY",
+    "name": "Loyalty discount, 15% for 3 months",
+    "cost_aed": null,
+    "rule": "Contract ends within 90 days. Cost is 15% of the monthly bill for 3 months."
+  }
+]

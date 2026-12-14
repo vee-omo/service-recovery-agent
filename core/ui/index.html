@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent</title>
+<style>
+:root{--navy:#0D1F2D;--blue:#1B3960;--teal:#0E7C7B;--gold:#F5A623;--line:#d5dde5;--bg:#f4f7fa;--ok:#157347;--bad:#b02a37}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,Calibri,Arial,sans-serif;background:var(--bg);color:#1c2733}
+header{background:var(--navy);color:#fff;padding:14px 22px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font:600 20px Georgia,serif}header p{margin:2px 0 0;color:#b9c7d4;font-size:13px}
+.metric{margin-left:auto;background:#142f45;border-left:3px solid var(--gold);padding:8px 12px;border-radius:4px;max-width:520px;font-size:12px}
+.metric b{color:var(--gold)}
+nav{display:flex;gap:2px;background:#fff;border-bottom:1px solid var(--line);padding:0 22px}
+nav button{border:0;background:none;padding:10px 14px;cursor:pointer;font-size:14px;color:#51606e;border-bottom:3px solid transparent}
+nav button.on{color:var(--blue);border-color:var(--teal);font-weight:600}
+main{display:grid;grid-template-columns:260px 1fr 320px;gap:16px;padding:16px 22px}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font:600 15px Georgia,serif;color:var(--blue)}
+.case{padding:7px 9px;border-radius:6px;cursor:pointer;border:1px solid transparent}
+.case:hover{background:#eef3f8}.case.on{background:#e3f1f1;border-color:var(--teal)}
+.case small{color:#6b7886;display:block}
+.cases{max-height:420px;overflow:auto}
+select,button.go,button.alt{font:inherit}select{width:100%;padding:7px;border:1px solid var(--line);border-radius:6px}
+.lv{font-size:12px;color:#51606e;margin:6px 0 10px;min-height:34px}
+button.go{background:var(--teal);color:#fff;border:0;padding:9px 14px;border-radius:6px;cursor:pointer;width:100%;font-weight:600}
+button.go:disabled{opacity:.5}button.alt{background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer;margin-right:6px}
+label.chk{display:flex;gap:6px;align-items:center;font-size:12px;margin:10px 0;color:#51606e}
+.ev{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.evc{border:1px solid var(--line);border-radius:6px;padding:9px;background:#fbfcfd}
+.evc h4{margin:0 0 4px;font-size:13px}.evc .ro{font-size:11px;color:var(--teal)}
+.evc.miss{border-color:var(--bad);background:#fdf2f3}
+.evc dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:12px}.evc dt{color:#6b7886}.evc dd{margin:0}
+.dec{font:700 22px Georgia,serif;color:var(--blue)}
+.pill{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600}
+.pill.ok{background:#d9f0e2;color:var(--ok)}.pill.bad{background:#f8d9dc;color:var(--bad)}.pill.warn{background:#fdecc8;color:#8a5a00}
+.gate{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid #eef1f4}.gate:first-child{border:0}
+.rat{background:#f1f6fa;border-left:3px solid var(--blue);padding:9px 11px;border-radius:4px}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kp div{background:#f1f6fa;border-radius:6px;padding:8px}
+.kp b{display:block;font:700 18px Georgia,serif;color:var(--blue)}.kp span{font-size:11px;color:#51606e}
+.log{font:12px/1.4 ui-monospace,Consolas,monospace;max-height:300px;overflow:auto}.log div{padding:3px 0;border-bottom:1px solid #eef1f4}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eef1f4}th{color:#51606e}
+.act{margin-top:8px;padding:8px 10px;border:1px dashed var(--teal);border-radius:6px;background:#f0fafa}
+.hide{display:none}.muted{color:#6b7886;font-size:12px}
+</style></head><body>
+<header><div><h1 id="name">Agent</h1><p id="tag"></p></div>
+<div class="metric" id="metric"></div></header>
+<nav><button class="on" data-t="run">Run the agent</button><button data-t="portfolio">Portfolio</button><button data-t="value">Value measurement</button><button data-t="follow">Follow-up</button><button data-t="model">Model and monitoring</button><button data-t="eval">Evaluation set</button><button data-t="audit">Audit trail</button></nav>
+<main id="tab-run">
+ <div>
+  <div class="card"><h3 id="caseh">Cases</h3><div class="cases" id="cases"></div></div>
+  <div class="card"><h3>Autonomy level</h3><select id="level"></select><div class="lv" id="lvtxt"></div>
+   <input id="cid" placeholder="Or type any customer ID, for example C-2210" style="width:100%;padding:7px;border:1px solid var(--line);border-radius:6px;margin-bottom:8px"><label class="chk" style="margin-top:0">CRM fault<select id="fault" style="margin-left:6px;width:auto"><option value="">none</option><option value="transient">timeout on first try</option><option value="hard">API down</option></select></label>
+   <label class="chk"><input type="checkbox" id="sim"> Test the guard: model text with an invented number</label>
+   <button class="go" id="go">Run the agent</button><div class="muted" id="prov" style="margin-top:8px"></div></div>
+ </div>
+ <div id="result"><div class="card"><h3>Ready</h3><p class="muted">Pick a customer, choose an autonomy level and run the agent. The agent reads every system read-only, decides from policy and writes to one place only: the work queue.</p></div></div>
+ <div><div class="card"><h3>Value tracking</h3><div class="kp" id="kpis"></div></div>
+ <div class="card"><h3 id="queueh">Work queue</h3><div id="queue" class="muted">Empty</div></div></div>
+</main>
+<main id="tab-portfolio" class="hide" style="grid-template-columns:1fr"><div class="card"><h3>Portfolio view</h3><div id="pf" class="muted">Loading</div></div></main>
+<main id="tab-value" class="hide" style="grid-template-columns:1fr"><div class="card"><h3>Value measurement</h3><div id="val" class="muted">Loading</div></div></main>
+<main id="tab-follow" class="hide" style="grid-template-columns:1fr 1fr">
+ <div>
+  <div class="card"><h3>Resolution and reassessment</h3>
+   <p class="muted">After a case is written, the agent checks whether the cause was fixed, re-scores churn risk with the same model, and decides the next step. The field outcome and the elapsed hours are simulated, because the mock systems are static. Risk movement is a monitoring signal. The real outcome is known only when the 90 day window closes, and value stays with the control group.</p>
+   <div id="fsum" class="kp" style="grid-template-columns:repeat(4,1fr)"></div></div>
+  <div class="card"><h3>Run a follow-up</h3>
+   <label class="chk" style="margin-top:0">Case<select id="fcase" style="margin-left:6px"></select></label>
+   <label class="chk">Simulated field outcome<select id="fout" style="margin-left:6px"></select></label>
+   <label class="chk">Hours since the case opened<select id="fhrs" style="margin-left:6px"><option>12</option><option selected>20</option><option>48</option><option>72</option><option>100</option><option>150</option></select></label>
+   <label class="chk">CRM fault<select id="ffault" style="margin-left:6px"><option value="">none</option><option value="hard">API down</option></select></label>
+   <button class="go" id="frun">Run the follow-up</button>
+   <button class="alt" id="fbatch" style="margin:10px 0 0">Simulate field updates for every open case</button>
+   <button class="alt" id="feval" style="margin:10px 0 0">Run the follow-up checks</button>
+   <div id="feout" style="margin-top:10px"></div></div>
+  <div class="card"><h3>CRM cases</h3><div id="fcases"></div></div>
+ </div>
+ <div><div class="card"><h3>Follow-up results</h3><div id="fres" class="muted">None yet</div></div></div>
+</main>
+<main id="tab-model" class="hide" style="grid-template-columns:1fr 1fr"><div class="card"><h3>Model card</h3><div id="mdl" class="muted">Loading</div></div><div class="card"><h3>Monitoring</h3><div id="mon" class="muted">Loading</div></div></main>
+<main id="tab-eval" class="hide" style="grid-template-columns:1fr"><div class="card"><h3>Evaluation set</h3>
+ <p class="muted">Golden cases run on a scratch store, so they never touch the work queue. Write this set first, then build the agent against it.</p>
+ <button class="go" id="runeval" style="width:auto">Run the evaluation set</button><div id="evalout" style="margin-top:12px"></div></div></main>
+<main id="tab-audit" class="hide" style="grid-template-columns:1fr"><div class="card"><h3>Audit trail</h3><div class="log" id="audit" style="max-height:600px"></div></div></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let meta,sel=null,cur=null;
+async function api(p,o){const r=await fetch(p,o&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});return r.json()}
+function tabs(){document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));
+ ['run','portfolio','value','follow','model','eval','audit'].forEach(t=>$('#tab-'+t).classList.toggle('hide',t!=b.dataset.t));({audit:loadAudit,portfolio:loadPf,value:loadVal,follow:loadFollow,model:loadModel})[b.dataset.t]?.()})}
+async function init(){meta=await api('/api/meta');document.title=meta.name;$('#name').textContent=meta.name;$('#tag').textContent=meta.tagline;
+ const m=meta.board_metric;$('#metric').innerHTML=`<b>Board metric</b> ${esc(m.name)}<br>Owner: ${esc(m.owner)}<br>Baseline: ${esc(m.baseline)}<br>Target: ${esc(m.target)}`;
+ $('#caseh').textContent=meta.labels.case+'s';$('#queueh').textContent=meta.labels.queue;
+ $('#cases').innerHTML=meta.cases.map(c=>`<div class="case" data-id="${esc(c.id)}"><b>${esc(c.label)}</b><small>${esc(c.summary)}</small></div>`).join('');
+ document.querySelectorAll('.case').forEach(e=>e.onclick=()=>{document.querySelectorAll('.case').forEach(x=>x.classList.remove('on'));e.classList.add('on');sel=e.dataset.id});
+ $('#level').innerHTML=Object.entries(meta.levels).map(([k,v])=>`<option value="${k}" ${k==2?'selected':''}>Level ${k}</option>`).join('');
+ const lt=()=>{$('#lvtxt').textContent=meta.levels[$('#level').value]};$('#level').onchange=lt;lt();
+ $('#prov').textContent='Model provider: '+meta.provider+(meta.provider=='mock'?' (offline, deterministic text)':'')+(meta.regulated?'. Regulated mode on.':'');
+ $('#go').onclick=run;$('#runeval').onclick=runEval;tabs();kpis()}
+async function run(){const typed=$('#cid').value.trim();const id=typed||sel;if(!id){alert('Pick a customer first');return}$('#go').disabled=true;
+ cur=await api('/api/run',{case_id:id,level:+$('#level').value,simulate_llm_error:$('#sim').checked,fault:$('#fault').value||null});$('#go').disabled=false;render();kpis()}
+const KIND={SERVICE_RECOVERY_CASE:'Service recovery case',RETENTION_OFFER:'Retention offer',ESCALATION_CASE:'Escalation case'};
+const STATUS={OPEN:'Open',IN_PROGRESS:'In progress',RESOLVED:'Resolved',ESCALATED:'Escalated'};
+const DRIVER={SERVICE:'Service',PRICE:'Price',MIXED:'Service and price',CONFLICT:'Conflicting evidence',UNEXPLAINED:'Unexplained'};
+const FIELD={tenure_months:'Tenure (months)',contract_end_days:'Days to contract end',plan_monthly_aed:'Monthly plan (AED)',consent_marketing:'Marketing consent',open_cases:'Open care cases',last_offer_days:'Days since last offer',segment:'Segment',emirate:'Emirate',site_id:'Network site',incidents_30d:'Network incidents, last 30 days',unresolved_fault_hours:'Hours with an open fault',speed_ratio:'Speed against plan',dropped_call_pct:'Dropped calls',fault_id:'Fault reference',overage_months:'Months over allowance',disputed_bill:'Bill in dispute',bill_shock:'Latest bill increase',outstanding_aed:'Outstanding balance (AED)',contacts_60d:'Care contacts, last 60 days',connectivity_contacts_60d:'Connectivity contacts, last 60 days',billing_contacts_60d:'Billing contacts, last 60 days',csat_last:'Last satisfaction score',bill_1:'Bill, 6 months ago',bill_2:'Bill, 5 months ago',bill_3:'Bill, 4 months ago',bill_4:'Bill, 3 months ago',bill_5:'Bill, 2 months ago',bill_6:'Bill, latest month'};
+const OFFER={'OFF-BILLCREDIT':'One-off bill credit','OFF-PLANFIT':'Plan right-size','OFF-LOYALTY':'Loyalty discount',ALL:'Any offer'};const offerName=o=>OFFER[o]||o;
+const YESNO=['consent_marketing','disputed_bill'],PCT=['speed_ratio','bill_shock'];
+function fv(k,v){if(v===''||v===null||v===undefined)return k=='last_offer_days'?'No offer on record':'None';if(YESNO.includes(k))return +v?'Yes':'No';if(PCT.includes(k)&&!isNaN(v))return Math.round(v*100)+'%';if(k=='dropped_call_pct'&&!isNaN(v))return v+'%';if(k=='last_offer_days'&&!isNaN(v))return v+' days ago';return v}
+const kindName=k=>KIND[k]||k,statusName=s=>STATUS[s]||s,driverName=d=>DRIVER[d]||d;
+function eventName(e){const s=String(e).replace(/_/g,' ');return s.charAt(0).toUpperCase()+s.slice(1)}
+function payloadText(p){const nm=k=>FIELD[k]||k.replace(/_/g,' ');if(!p||typeof p!='object')return String(p||'');return Object.entries(p).slice(0,6).map(([k,v])=>nm(k)+': '+(v&&typeof v=='object'?JSON.stringify(v):v)).join('; ').slice(0,240)}
+function ev(e){const ms=e.missing||[];const rows=Object.entries(e.facts||{}).map(([k,v])=>`<dt>${esc(FIELD[k]||k.replace(/_/g,' '))}</dt><dd${ms.includes(k)?' style="color:var(--bad);font-weight:600"':''}>${ms.includes(k)?'Missing':esc(fv(k,v))}</dd>`).join('');
+ return `<div class="evc ${e.found?'':'miss'}"><h4>${esc(e.system)}</h4><span class="ro">read-only</span>${e.found?'':' <span class="pill bad">incomplete</span>'}<dl>${rows||'<dt>record</dt><dd>none</dd>'}</dl></div>`}
+function render(){const r=cur;if(!r)return;const st={awaiting_approval:['warn','Waiting for a person'],executed:['ok','Executed within policy'],executed_after_approval:['ok','Executed after approval'],
+ recommended:['ok','Recommendation only'],informed:['ok','Evidence only'],rejected:['bad','Rejected by a person'],refused:['bad','Referred to a person: thin evidence'],no_action:['ok','No action needed'],action_failed:['bad','CRM write failed, escalated']}[r.status]||['warn',r.status];
+ let h=`<div class="card"><h3>${esc(meta.labels.decision)} <span class="pill ${st[0]}" style="float:right">${esc(st[1])}</span></h3><div class="dec">${esc((r.decision||{}).label_text||(r.decision||{}).label||'')}</div>
+ <div class="muted">${esc(meta.labels.case)} ${esc(r.case_id)}. Autonomy level ${r.level}. ${esc(r.level_note||'')}</div></div>`;
+ h+=`<div class="card"><h3>Evidence</h3><div class="ev">${(r.evidence||[]).map(ev).join('')}</div></div>`;
+ h+=analysis(r);h+=`<div class="card"><h3>Rationale</h3><div class="rat">${esc(r.rationale)}</div><div class="muted" style="margin-top:6px">Source: ${esc(r.rationale_source)}</div></div>`;
+ h+=`<div class="card"><h3>Gates</h3>${(r.gates||[]).map(g=>`<div class="gate"><span class="pill ${g.passed?'ok':'bad'}">${g.passed?'Pass':'Fail'}</span><div><b>${esc(g.name)}</b><div class="muted">${esc(g.detail)}</div></div></div>`).join('')}</div>`;
+ if(r.approval&&r.approval.required){const p=r.approval;h+=`<div class="card"><h3>Human checkpoint</h3><p>${esc(p.reason)}</p>`;
+  if(p.state=='pending'){const el=(r.decision.eligible_offers||[]);if(el.length)h+=`<p class="muted">Offer<select id="amend" style="margin:0 6px;width:auto">${el.map(o=>`<option value="${esc(o.offer_id)}">${esc(o.name)}, cost AED ${o.cost}, benefit to cost ${o.bcr}</option>`).join('')}</select></p>`;h+=`<input id="note" placeholder="Note for the audit trail" style="width:100%;padding:7px;border:1px solid var(--line);border-radius:6px;margin-bottom:8px"><button class="go" style="width:auto" onclick="decide('approve')">Approve and act</button> <button class="alt" onclick="decide('reject')">Reject</button>`}
+  else h+=`<span class="pill ${p.state=='approved'?'ok':'bad'}">${esc(p.state)}</span> <span class="muted">by ${esc(p.approver)}${p.note?'. Note: '+esc(p.note):''}</span>`;h+='</div>'}
+ if(r.action){const a=r.action;h+=a.failed?`<div class="card"><h3>Action failed</h3><div class="act" style="border-color:var(--bad);background:#fdf2f3">${esc(a.kind)} for ${esc(a.case_id)} was not written after ${a.attempts} attempts. ${esc(a.error)}. Escalated to ${esc(a.escalated_to)}. Nothing was duplicated.</div></div>`:`<div class="card"><h3>Action written</h3><div class="act">${esc(a.ref)}: ${esc(kindName(a.kind))} for customer ${esc(a.case_id)} in ${esc(a.system)}. ${a.offer_id?'Offer: '+esc(offerName(a.offer_id))+'. ':''}Cost AED ${esc(a.amount)}. Read back and verified${a.attempts>1?', after '+a.attempts+' attempts':''}${a.duplicate?'. Duplicate suppressed, the existing case was returned':''}${a.amended_from?'. Amended by the reviewer from '+esc(a.amended_from):''}. By ${esc(a.by)}.${a.kind!='ESCALATION_CASE'?`<div style="margin-top:8px"><button class="alt" onclick="goFollow('${esc(a.ref)}')">Follow up this case</button></div>`:''}</div></div>`}
+ h+=`<div class="card"><h3>Trace</h3><div class="log">${(r.trace||[]).map(t=>`<div>${esc(t)}</div>`).join('')}</div></div>`;
+ $('#result').innerHTML=h}
+async function decide(d){const am=$('#amend');const el=(cur.decision.eligible_offers||[]);const amend=(d=='approve'&&am&&el.length&&am.value!=cur.decision.proposed_action.offer_id)?am.value:null;cur=await api('/api/approve',{run_id:cur.run_id,decision:d,approver:'Reviewer',note:($('#note')||{}).value||'',amend});render();kpis()}
+async function kpis(){const k=await api('/api/kpis');$('#kpis').innerHTML=k.tiles.map(t=>`<div><b>${esc(t.value)}</b><span>${esc(t.label)}</span></div>`).join('');
+ $('#queue').innerHTML=k.queue.length?`<table><tr><th>Case type</th><th>Customer</th><th>Case reference</th><th>Raised by</th></tr>${k.queue.map(q=>`<tr><td>${esc(kindName(q.kind))}</td><td>${esc(q.case_id)}</td><td>${esc(q.ref||q.by)}</td><td>${esc(q.created_by||'')}</td></tr>`).join('')}</table>`:'Empty'}
+async function runEval(){$('#runeval').disabled=true;const r=await api('/api/eval',{});$('#runeval').disabled=false;
+ $('#evalout').innerHTML=`<p><b>${r.passed} of ${r.total} passed</b></p><table><tr><th>Case</th><th>Level</th><th>Expected</th><th>Got</th><th></th></tr>${r.rows.map(x=>`<tr><td>${esc(x.name)} (${esc(x.case_id)})</td><td>${x.level}</td><td>${esc(x.expect)}</td><td>${esc(x.got)}</td><td><span class="pill ${x.passed?'ok':'bad'}">${x.passed?'Pass':'Fail'}</span></td></tr>`).join('')}</table>`}
+async function loadAudit(){const a=await api('/api/audit');$('#audit').innerHTML=a.map(x=>`<div>${new Date(x.ts*1000).toLocaleTimeString()} &nbsp; ${esc(x.run_id)} &nbsp; <b>${esc(eventName(x.event))}</b> &nbsp; ${esc(payloadText(x.payload))}</div>`).join('')||'<div>No events yet</div>'}
+
+function analysis(r){const a=r.analysis,d=r.decision;if(!a||!a.diagnosis)return '';const dx=a.diagnosis;
+ const tp=(a.model_top_contributors||[]).map(t=>`${esc(t.feature)} (${t.value})`).join(', ')||'none';
+ const el=(d.eligible_offers||[]).map(o=>`<tr><td>${esc(o.name)}</td><td>AED ${o.cost}</td><td>AED ${o.expected_margin}</td><td>${o.bcr}</td></tr>`).join('');
+ const rj=(d.rejected_offers||[]).map(o=>`<div class="muted">${esc(offerName(o.offer_id))} not offered: ${esc(o.reason)}</div>`).join('');
+ const eco=d.economics||{};
+ return `<div class="card"><h3>Diagnosis</h3><div class="kp"><div><b>${Math.round(a.p_churn*100)}%</b><span>Probability of leaving within ${a.window_days} days of ${esc(a.as_of)}, by ${esc(a.window_end)}. Model version ${esc(a.model_version)}</span></div><div><b>${esc(driverName(dx.driver))}</b><span>Main driver, from the evidence rules</span></div></div>
+ <p class="muted">Service signals: ${esc(dx.service_signals.join('; ')||'none')}.<br>Price signals: ${esc(dx.price_signals.join('; ')||'none')}.${dx.conflict?'<br>Conflict: '+esc(dx.conflict)+'.':''}<br>Largest model contributors: ${tp}.</p>
+ ${eco.expected_margin!==undefined?`<p class="muted">Economics: cost AED ${eco.cost}, expected retained margin AED ${eco.expected_margin} using the lower bound of the holdout uplift (${Math.round((eco.uplift_used||0)*100)}%)${eco.bcr?', benefit to cost '+eco.bcr:''}.</p>`:''}
+ ${el?`<table><tr><th>Eligible offer</th><th>Cost</th><th>Expected margin</th><th>Ratio</th></tr>${el}</table>`:''}${rj}</div>`}
+const f0=(n)=>Number(n).toLocaleString();const pc=(x)=>(x*100).toFixed(1)+'%';
+async function loadPf(){const p=await api('/api/portfolio');const lab={SERVICE_RECOVERY:'Service recovery cases',RETENTION_OFFER:'Offer requests (need approval)',ESCALATE:'Escalations',NO_ACTION:'No action'};
+ $('#pf').innerHTML=`<div class="kp" style="grid-template-columns:repeat(4,1fr)"><div><b>${f0(p.customers)}</b><span>Customers</span></div><div><b>${p.above_threshold}</b><span>At or above the 30% threshold</span></div><div><b>${p.watch_band}</b><span>Watch band, 15% to 30%</span></div><div><b>${p.refused_incomplete}</b><span>Refused, evidence incomplete</span></div></div>
+ <p class="muted">${esc(p.note)} If every proposed action ran: cost AED ${f0(p.cost_if_all_executed_aed)}, expected retained margin AED ${f0(p.expected_margin_lower_bound_aed)} (lower bound of the holdout uplift, illustrative).</p>
+ <table><tr><th>Proposed action</th><th>Customers</th></tr>${Object.entries(p.by_label).map(([k,v])=>`<tr><td>${lab[k]}</td><td>${v}</td></tr>`).join('')}</table>
+ <h3 style="margin-top:14px">Driver mix above the threshold</h3><table><tr><th>Main driver</th><th>Customers</th></tr>${Object.entries(p.by_driver).map(([k,v])=>`<tr><td>${esc(driverName(k))}</td><td>${v}</td></tr>`).join('')}</table>
+ <h3 style="margin-top:14px">Largest expected margin</h3><table><tr><th>Customer</th><th>Churn probability</th><th>Main driver</th><th>Proposed action</th><th>Cost</th><th>Expected margin</th></tr>${p.top.map(t=>`<tr><td>${esc(t.customer_id)}</td><td>${Math.round(t.p*100)}%</td><td>${esc(driverName(t.driver))}</td><td>${esc(lab[t.action]||t.action)}</td><td>AED ${f0(t.cost)}</td><td>AED ${f0(t.expected_margin)}</td></tr>`).join('')}</table>`}
+async function loadVal(){const v=await api('/api/value');const VD={SERVICE:'Service, including service and price',PRICE:'Price',UNEXPLAINED:'Unexplained',CONFLICT:'Conflicting evidence'};const rows=Object.entries(v.by_driver).map(([k,s])=>s?`<tr><td>${VD[k]||k}</td><td>${s.n_treated} / ${s.n_control}</td><td>${pc(s.churn_control)}</td><td>${pc(s.churn_treated)}</td><td>${pc(s.relative_uplift)}</td><td>${pc(s.uplift_lower_bound)}</td><td>${s.significant?f0(s.incremental_retained):'Not claimed'}</td><td>${f0(s.intervention_cost)}</td><td>${s.significant?f0(s.net_value):'Not claimed'}</td><td>${s.significant?(s.cost_per_retained??'n/a'):'Not claimed'}</td><td>${s.significant?'<span class="pill ok">Effect shown</span>':'<span class="pill warn">No effect shown</span>'}</td></tr>`:`<tr><td>${VD[k]||k}</td><td colspan="10" class="muted">Too few customers to measure. The agent escalates these cases and claims no uplift.</td></tr>`).join('');
+ const t=v.total;const po=v.policy;
+ $('#val').innerHTML=`<p class="muted">${esc(v.method)}<br>${esc(v.formula)}</p><div class="kp" style="grid-template-columns:repeat(4,1fr)"><div><b>${f0(t.incremental_retained)}</b><span>Customers retained by the intervention</span></div><div><b>AED ${f0(t.incremental_margin)}</b><span>Contribution margin retained, 12 months</span></div><div><b>AED ${f0(t.intervention_cost)}</b><span>Intervention cost</span></div><div><b>AED ${t.cost_per_retained}</b><span>Cost per customer retained</span></div></div>
+ <table style="margin-top:12px"><tr><th>Main driver</th><th>Customers treated / control</th><th>Churn, control group</th><th>Churn, treated group</th><th>Churn reduction</th><th>Reduction, lower bound (80%)</th><th>Customers retained</th><th>Intervention cost (AED)</th><th>Net value (AED)</th><th>Cost per customer retained (AED)</th><th>Result</th></tr>${rows}</table>
+ <p class="muted" style="margin-top:10px">Policy constants: threshold ${po.intervention_threshold*100}%, minimum benefit to cost ${po.min_benefit_cost}, horizon ${po.horizon_months} months, recovery case AED ${po.recovery_case_cost_aed}, offer cooldown ${po.offer_cooldown_days} days, offer cap AED ${po.offer_cap_aed}. All figures come from a simulated pilot on synthetic data and are illustrative.</p>
+ <p class="muted"><b>Not claimed:</b> ${v.not_claimed.map(esc).join('; ')}.</p>`}
+async function loadModel(){const m=await api('/api/model'),o=await api('/api/monitor');const lg=m.metrics.logistic,gb=m.metrics.gradient_boosting;
+ $('#mdl').innerHTML=`<p class="muted">${esc(m.model)}. Version ${esc(m.version)}. ${m.train_rows} training rows, ${m.holdout_rows} test rows, base rate ${pc(m.base_rate)}.<br>${esc(m.use)}</p>
+ <p class="muted"><b>Label.</b> ${esc(m.label)}<br>Training: ${esc(m.train_period)}.<br>Test: ${esc(m.test_period)}.<br>Excluded: ${esc(m.excluded_period)}.<br>History pulled ${esc(m.extract_date)}. Live customers are scored as of ${esc(m.as_of)}.</p>
+ <table><tr><th>Out-of-time test metric</th><th>Logistic</th><th>Gradient boosting</th></tr><tr><td>AUC</td><td>${lg.auc}</td><td>${gb.auc}</td></tr><tr><td>PR AUC</td><td>${lg.pr_auc}</td><td>${gb.pr_auc}</td></tr><tr><td>Top decile lift</td><td>${lg.top_decile_lift}</td><td>${gb.top_decile_lift}</td></tr><tr><td>Brier</td><td>${lg.brier}</td><td>${gb.brier}</td></tr></table>
+ <p class="muted">The logistic model is live. The gradient boosting challenger is scored on the same out-of-time test to show what explainability costs: ${m.challenger_auc_gap} AUC.</p>
+ <h3 style="margin-top:10px">Predicted against observed churn, by snapshot month</h3><table><tr><th>Snapshot date</th><th>90 day window closed</th><th>Customers</th><th>Predicted</th><th>Observed</th><th>Used for</th></tr>${m.by_snapshot.map(s=>`<tr><td>${esc(s.snapshot)}</td><td>${esc(s.window_closed)}</td><td>${s.n}</td><td>${pc(s.predicted)}</td><td>${pc(s.observed)}</td><td>${s.role=='test'?'Test':'Training'}</td></tr>`).join('')}</table>
+ <p class="muted">A widening gap between predicted and observed in the newest months is the drift signal. Months whose window is still open have no outcome yet and are not shown.</p>
+ <h3 style="margin-top:10px">Calibration by decile on the test months, predicted against observed</h3><table><tr><th>Predicted</th><th>Observed</th></tr>${m.calibration.map(c=>`<tr><td>${pc(c.predicted)}</td><td>${pc(c.observed)}</td></tr>`).join('')}</table>
+ <p class="muted">${m.limits.map(esc).join('<br>')}</p>`;
+ $('#mon').innerHTML=`<div class="kp"><div><b>${o.runs}</b><span>Agent runs this session</span></div><div><b>${o.gate_failures}</b><span>Gate failures</span></div><div><b>${o.invented_numbers_caught}</b><span>Invented numbers caught</span></div><div><b>${o.crm_write_failures}</b><span>CRM write failures</span></div><div><b>${o.approvals.approved} / ${o.approvals.rejected}</b><span>Approved / rejected</span></div><div><b>${esc(o.model_version)}</b><span>Model version in use</span></div></div>
+ <p class="muted">Run statuses: ${Object.entries(o.statuses).map(([k,v])=>esc(k)+' '+v).join(', ')||'none yet'}.</p>
+ <h3 style="margin-top:10px">Input drift on the live base</h3><table><tr><th>Feature</th><th>Mean shift against training, in standard deviations</th></tr>${o.drift.map(d=>`<tr><td>${esc(d.feature)}</td><td>${d.shift_sd}</td></tr>`).join('')}</table>`}
+let fdata=null,fsel=null;
+function goFollow(ref){fsel=ref;document.querySelector('nav button[data-t=follow]').click()}
+async function loadFollow(){fdata=await api('/api/followup');const s=fdata.summary;
+ $('#fout').innerHTML=Object.entries(fdata.outcomes).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+ const open=fdata.waiting;$('#fcase').innerHTML=open.length?open.map(c=>`<option value="${esc(c.ref)}" ${c.ref==fsel?'selected':''}>${esc(c.ref)}, ${esc(c.customer_id)}, ${esc(kindName(c.kind))}, ${esc(statusName(c.status).toLowerCase())}</option>`).join(''):'<option value="">No open cases. Run the agent first.</option>';
+ const t=(v,l)=>`<div><b>${v===null||v===undefined?'none yet':esc(v)}</b><span>${l}</span></div>`;
+ $('#fsum').innerHTML=t(s.cases_waiting,'Cases waiting for a follow-up')+t(s.resolved,'Resolved')+t(s.median_hours_to_resolve===null?null:s.median_hours_to_resolve+' h','Median hours to resolve')+t(s.sla_met_pct===null?null:s.sla_met_pct+'%','Resolved inside the SLA')+t(s.risk_cleared,'Closed with risk cleared')+t(s.mean_risk_drop_points===null?null:s.mean_risk_drop_points+' pts','Mean risk drop, resolved cases')+t(s.escalated_sla,'Escalated on a missed SLA')+t(s.awaiting_offer_approval,'Offers waiting for approval');
+ $('#fcases').innerHTML=fdata.cases.length?`<table><tr><th>Case reference</th><th>Customer</th><th>Case type</th><th>Status</th></tr>${fdata.cases.map(c=>`<tr><td>${esc(c.ref)}</td><td>${esc(c.customer_id)}</td><td>${esc(kindName(c.kind))}</td><td>${esc(statusName(c.status))}</td></tr>`).join('')}</table>`:'<span class="muted">Empty</span>';
+ $('#fres').innerHTML=fdata.history.length?fdata.history.map(fcard).join(''):'None yet. Run the agent on a customer, then follow up the case.';
+ $('#frun').onclick=runFollow;$('#fbatch').onclick=batchFollow;$('#feval').onclick=evalFollow;
+ document.querySelectorAll('.fapp').forEach(b=>b.onclick=()=>decideFollow(+b.dataset.id,b.dataset.d))}
+function fcard(f){const r=f.result,st={closed:'ok',monitoring:'warn',escalated:'bad',awaiting_approval:'warn',offer_requested:'ok',offer_rejected:'bad',action_failed:'bad',held:'bad',handed_to_person:'ok'}[f.state]||'warn';
+ const chk=(r.checks||[]).map(c=>`<div class="gate"><span class="pill ${c.passed?'ok':'bad'}">${c.passed?'Pass':'Fail'}</span><div><b>${esc(c.name)}</b><div class="muted">${esc(c.detail)}</div></div></div>`).join('');
+ const na=r.next_action;let nx='';
+ if(f.state=='awaiting_approval'&&na)nx=`<div class="act">Proposed: ${esc(r.offer?r.offer.name:na.offer_id)}, cost AED ${na.amount}, expected margin AED ${na.expected_margin}. A person approves every offer.<div style="margin-top:6px"><button class="alt fapp" data-id="${f.id}" data-d="approve">Approve and write to the CRM</button><button class="alt fapp" data-id="${f.id}" data-d="reject">Reject</button></div></div>`;
+ else if(na&&na.kind=='ESCALATION_CASE')nx=`<div class="act">Escalation case to ${esc(na.team)}, priority ${esc(na.priority)}.${r.written?(r.written.ok?' Written as '+esc(r.written.ref)+' and read back.':' Not written: '+esc(r.written.error)+'.'):''}</div>`;
+ else if(r.written&&r.written.ok)nx=`<div class="act">Written as ${esc(r.written.ref)} and read back.</div>`;
+ const bar=(a,b)=>`${Math.round(a*100)}% to ${Math.round(b*100)}%`;
+ return `<div class="card" style="margin-bottom:10px"><h3>${esc(f.ref)} ${esc(f.customer_id)} <span class="pill ${st}" style="float:right">${esc(f.state.replace(/_/g,' '))}</span></h3>
+ <div class="dec" style="font-size:17px">${esc(fdata.labels[f.label]||f.label)}</div>
+ <div class="kp" style="margin:8px 0"><div><b>${bar(r.p_before,r.p_after)}</b><span>Churn probability, first decision to now</span></div><div><b>${esc(f.elapsed_h)} h of ${esc(f.sla_h)} h</b><span>${r.resolved?(r.sla_met?'Resolved inside the SLA':'Resolved after the SLA'):'Not resolved'}</span></div></div>
+ <div class="rat">${esc(r.text)}</div><div class="muted" style="margin:6px 0">${esc(r.simulated)}</div>${nx}${chk?`<details style="margin-top:8px"><summary class="muted">${(r.checks||[]).length} rule checks</summary>${chk}</details>`:''}</div>`}
+async function runFollow(){const ref=$('#fcase').value;if(!ref)return;$('#frun').disabled=true;
+ const r=await fetch('/api/followup/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref,outcome:$('#fout').value,elapsed_hours:+$('#fhrs').value,fault:$('#ffault').value||null})});
+ $('#frun').disabled=false;if(!r.ok){const e=await r.json();$('#feout').innerHTML=`<span class="pill bad">Refused</span> ${esc(e.detail)}`;return}$('#feout').innerHTML='';fsel=null;await loadFollow();kpis()}
+async function batchFollow(){$('#fbatch').disabled=true;const r=await api('/api/followup/batch',{});$('#fbatch').disabled=false;$('#feout').innerHTML=`<span class="muted">${r.ran} open cases followed up with a deterministic mix of outcomes.</span>`;await loadFollow();kpis()}
+async function decideFollow(id,d){const r=await fetch('/api/followup/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,decision:d,approver:'Reviewer',note:''})});if(!r.ok){const e=await r.json();$('#feout').innerHTML=esc(e.detail);return}await loadFollow();kpis()}
+async function evalFollow(){$('#feval').disabled=true;const r=await api('/api/followup/eval',{});$('#feval').disabled=false;
+ $('#feout').innerHTML=`<p><b>${r.passed} of ${r.total} follow-up checks passed</b></p><table><tr><th>Check</th><th>Got</th><th></th></tr>${r.rows.map(x=>`<tr><td>${esc(x.name)} (${esc(x.case_id)})</td><td class="muted">${esc(x.got)}</td><td><span class="pill ${x.passed?'ok':'bad'}">${x.passed?'Pass':'Fail'}</span></td></tr>`).join('')}</table>`}
+init();
+</script></body></html>
